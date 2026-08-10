@@ -1,0 +1,235 @@
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+
+public class DiseasePredictionSystem {
+
+    static Scanner sc = new Scanner(System.in);
+
+    static HashMap<String, ArrayList<String>> diseases =
+            new HashMap<>();
+
+    // Add disease and symptoms
+    static void loadDiseases() {
+
+        diseases.put("Common Cold",
+                new ArrayList<>());
+
+        diseases.get("Common Cold").add("cough");
+        diseases.get("Common Cold").add("cold");
+        diseases.get("Common Cold").add("sneezing");
+        diseases.get("Common Cold").add("sore throat");
+
+        diseases.put("Flu",
+                new ArrayList<>());
+
+        diseases.get("Flu").add("fever");
+        diseases.get("Flu").add("cough");
+        diseases.get("Flu").add("body pain");
+        diseases.get("Flu").add("fatigue");
+
+        diseases.put("Migraine",
+                new ArrayList<>());
+
+        diseases.get("Migraine").add("headache");
+        diseases.get("Migraine").add("nausea");
+        diseases.get("Migraine").add("sensitivity to light");
+
+        diseases.put("Allergy",
+                new ArrayList<>());
+
+        diseases.get("Allergy").add("sneezing");
+        diseases.get("Allergy").add("itchy eyes");
+        diseases.get("Allergy").add("runny nose");
+
+        diseases.put("Food Poisoning",
+                new ArrayList<>());
+
+        diseases.get("Food Poisoning").add("vomiting");
+        diseases.get("Food Poisoning").add("diarrhea");
+        diseases.get("Food Poisoning").add("stomach pain");
+        diseases.get("Food Poisoning").add("nausea");
+    }
+
+    // Predict disease based on symptoms
+    static void predictDisease() {
+
+        System.out.println("\nEnter your symptoms one by one.");
+        System.out.println("Type 'done' when finished.");
+
+        ArrayList<String> userSymptoms =
+                new ArrayList<>();
+
+        while (true) {
+
+            System.out.print("Enter symptom: ");
+
+            String symptom =
+                    sc.nextLine().toLowerCase().trim();
+
+            if (symptom.equals("done")) {
+                break;
+            }
+
+            if (!symptom.isEmpty()) {
+                userSymptoms.add(symptom);
+            }
+        }
+
+        if (userSymptoms.isEmpty()) {
+            System.out.println(
+                    "No symptoms entered."
+            );
+            return;
+        }
+
+        String bestDisease = "No matching condition found";
+        int highestMatch = 0;
+
+        HashMap<String, Integer> results =
+                new HashMap<>();
+
+        for (Map.Entry<String, ArrayList<String>> entry
+                : diseases.entrySet()) {
+
+            String disease = entry.getKey();
+            ArrayList<String> symptoms = entry.getValue();
+
+            int matchCount = 0;
+
+            for (String userSymptom : userSymptoms) {
+
+                if (symptoms.contains(userSymptom)) {
+                    matchCount++;
+                }
+            }
+
+            results.put(disease, matchCount);
+
+            if (matchCount > highestMatch) {
+                highestMatch = matchCount;
+                bestDisease = disease;
+            }
+        }
+
+        System.out.println(
+                "\n===== PREDICTION RESULT ====="
+        );
+
+        if (highestMatch == 0) {
+
+            System.out.println(
+                    "No matching condition found."
+            );
+
+        } else {
+
+            System.out.println(
+                    "Possible Condition: " +
+                    bestDisease
+            );
+
+            System.out.println(
+                    "Matching Symptoms: " +
+                    highestMatch
+            );
+
+            System.out.println(
+                    "\nOther possible matches:"
+            );
+
+            for (Map.Entry<String, Integer> result
+                    : results.entrySet()) {
+
+                if (result.getValue() > 0) {
+
+                    System.out.println(
+                            result.getKey() +
+                            " -> " +
+                            result.getValue() +
+                            " matching symptom(s)"
+                    );
+                }
+            }
+        }
+
+        System.out.println(
+                "\nNote: This is an educational prediction only."
+        );
+        System.out.println(
+                "Consult a qualified healthcare professional "
+                        + "for proper medical advice."
+        );
+    }
+
+    // Display available diseases
+    static void viewDiseases() {
+
+        System.out.println(
+                "\n===== AVAILABLE CONDITIONS ====="
+        );
+
+        for (Map.Entry<String, ArrayList<String>> entry
+                : diseases.entrySet()) {
+
+            System.out.println(
+                    "\n" + entry.getKey()
+            );
+
+            System.out.println(
+                    "Symptoms: " +
+                    String.join(", ", entry.getValue())
+            );
+        }
+    }
+
+    public static void main(String[] args) {
+
+        loadDiseases();
+
+        int choice;
+
+        do {
+
+            System.out.println(
+                    "\n===== DISEASE PREDICTION SYSTEM ====="
+            );
+
+            System.out.println("1. Predict Disease");
+            System.out.println("2. View Conditions");
+            System.out.println("3. Exit");
+
+            System.out.print("Enter your choice: ");
+
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+
+                case 1:
+                    predictDisease();
+                    break;
+
+                case 2:
+                    viewDiseases();
+                    break;
+
+                case 3:
+                    System.out.println(
+                            "Thank you for using Disease "
+                                    + "Prediction System!"
+                    );
+                    break;
+
+                default:
+                    System.out.println(
+                            "Invalid choice. Please try again."
+                    );
+            }
+
+        } while (choice != 3);
+
+        sc.close();
+    }
+}
